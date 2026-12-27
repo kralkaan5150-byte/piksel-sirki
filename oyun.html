@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Piksel Sirki: Top Kaçırma</title>
+<meta name="claude:search" content="Piksel Sirki karakterleriyle top kaçırma oyunu. Oyuncu parmağıyla ya da ok tuşlarıyla hareket eder, altın toplar ve kalkan açar.">
+<style>:root{box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}</style>
+<style>
+html,body{margin:0;height:100%;background:#14103a;overflow:hidden;font-family:sans-serif}
+canvas{width:100%;height:100%;display:block;touch-action:none;user-select:none}
+</style></head><body>
+<div id="site" style="position:fixed;inset:0;overflow:auto;background:#14103a;color:#e8e6ff;text-align:center;padding:calc(24px + env(safe-area-inset-top,0px)) 16px calc(32px + env(safe-area-inset-bottom,0px))">
+<h1 style="color:#ffd23f;margin:8px 0">Piksel Sirki</h1>
+<p>Ters üçgen Vint’in dijital sirkine hoş geldin!</p>
+<button onclick="document.getElementById('site').style.display='none'" style="font-size:22px;font-weight:bold;padding:14px 40px;border:0;border-radius:30px;background:#ff5fa2;color:#14103a;cursor:pointer">▶ Oyunu Oyna</button>
+<h2 style="color:#3ef0d0">Karakterler</h2>
+<div style="max-width:420px;margin:auto;text-align:left;line-height:1.9">
+<div>🔻 <b>Vint:</b> sirkin kurucusu</div>
+<div>♟️ <b>Hiko:</b> cesur piyon</div>
+<div>🦕 <b>Bulut:</b> tombul dinozor</div>
+<div>🐧 <b>Ege:</b> tekerli penguen</div>
+<div>⚽ <b>Yiğit:</b> konuşan futbol topu</div>
+</div>
+<h2 style="color:#3ef0d0">Nasıl oynanır?</h2>
+<p>Toplardan kaç, altın topla. Parmağınla sürükle ya da ok tuşlarını kullan. Kalkan için düğmeye veya boşluğa bas.</p>
+</div>
+<canvas id="c" aria-label="Top kaçırma oyunu"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+let W,H,state='menu',who=0,px,target,balls,coins,score,gold,time,next,best=0,shield=0,cool=0,keys={},last=0;
+try{best=+localStorage.getItem('psBest')||0}catch(e){}
+const names=['Hiko','Bulut','Ege'],size=[24,38,26],speed=[380,300,480];
+function fit(){const d=devicePixelRatio||1;W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',fit);fit();
+function dot(a,b,r,f){x.fillStyle=f;x.beginPath();x.arc(a,b,r,0,7);x.fill()}
+function box(a,b,w,h,f){x.fillStyle=f;x.fillRect(a,b,w,h)}
+function text(s,a,b,n,f='#e8e6ff'){x.fillStyle=f;x.font='bold '+n+'px sans-serif';x.textAlign='center';x.fillText(s,a,b,W-16)}
+function eyes(a,b){for(const s of[-7,7]){dot(a+s,b,5,'#fff');dot(a+s,b,2.5,'#14103a')}}
+function hero(i,a,b){
+ if(i==0){x.fillStyle='#f2e6c9';x.beginPath();x.moveTo(a-12,b-42);x.lineTo(a+12,b-42);x.lineTo(a+22,b);x.lineTo(a-22,b);x.fill();dot(a,b-52,17,'#f2e6c9');box(a-27,b-6,54,10,'#f2e6c9');eyes(a,b-54)}
+ if(i==1){dot(a,b-30,32,'#54c96b');dot(a+4,b-24,18,'#c9f0a8');box(a+14,b-92,14,55,'#54c96b');dot(a+24,b-94,15,'#54c96b');dot(a+29,b-97,4,'#14103a');box(a-22,b-8,13,12,'#54c96b');box(a+9,b-8,13,12,'#54c96b')}
+ if(i==2){dot(a,b-12,16,'#8c7bff');dot(a,b-46,21,'#000');dot(a,b-40,13,'#e8e6ff');eyes(a,b-54);box(a-4,b-48,8,6,'#ffd23f')}
+}
+function vint(a,b){x.fillStyle='#c92f45';x.beginPath();x.moveTo(a-34,b-30);x.lineTo(a+34,b-30);x.lineTo(a,b+30);x.fill();dot(a-12,b-14,9,'#000');x.strokeStyle='#000';x.lineWidth=3;x.beginPath();x.moveTo(a-32,b-28);x.lineTo(a+14,b-8);x.stroke();dot(a+12,b-14,7,'#fff');dot(a+12,b-14,3,'#000')}
+function start(){state='play';px=target=W/2;balls=[];coins=[];score=time=gold=0;next=.5;shield=cool=0}
+function step(dt){
+ time+=dt;next-=dt;shield-=dt;cool-=dt;
+ const floor=H-70,sp=speed[who]*dt;
+ if(keys.ArrowLeft)target=px-60;
+ if(keys.ArrowRight)target=px+60;
+ px+=Math.max(-sp,Math.min(sp,target-px));px=Math.max(30,Math.min(W-30,px));
+ if(next<=0){
+  next=Math.max(.22,.75-time*.009);
+  if(Math.random()<.15)coins.push({x:30+Math.random()*(W-60),y:-20,v:170});
+  else balls.push({x:30+Math.random()*(W-60),y:-20,v:200+time*5+Math.random()*90,r:14+Math.random()*9})
+ }
+ const hit=(o,r)=>Math.abs(o.x-px)<size[who]+r-6&&o.y>floor-70&&o.y<floor;
+ coins=coins.filter(o=>{o.y+=o.v*dt;if(hit(o,12)){gold++;return false}return o.y<H});
+ balls=balls.filter(o=>{o.y+=o.v*dt;if(hit(o,o.r)){if(shield>0)return false;state='over';if(score>best){best=score;try{localStorage.setItem('psBest',best)}catch(e){}}}return o.y<H});
+ score=Math.floor(time*10)+gold*50
+}
+const shieldBtn=()=>({x:W-60,y:H-36});
+function draw(t){
+ const dt=Math.min(.05,(t-last)/1000);last=t;
+ if(state=='play')step(dt);
+ box(0,0,W,H,'#14103a');
+ for(let i=0;i<50;i++)box(i*137%W,(i*89+t/50)%H,3,3,['#3ef0d0','#ff5fa2','#ffd23f'][i%3]);
+ box(0,H-70,W,70,'#2a2160');
+ if(state=='menu'){
+  text('PİKSEL SİRKİ',W/2,H*.18,36,'#ffd23f');text('Top Kaçırma',W/2,H*.25,22);
+  vint(W/2,H*.38);text('Karakterini seç:',W/2,H*.52,20);
+  for(let i=0;i<3;i++){const a=W*(i+.5)/3;hero(i,a,H*.7);text(names[i],a,H*.7+30,18)}
+  text('Parmağını sürükle ya da ok tuşları',W/2,H*.82,15);text('En iyi skor: '+best,W/2,H*.87,16)
+ }else{
+  vint(W/2+Math.sin(t/700)*W*.3,90);
+  for(const o of balls){dot(o.x,o.y,o.r,'#e53935');dot(o.x-o.r/3,o.y-o.r/3,o.r/4,'#ff9a8a')}
+  for(const o of coins){dot(o.x,o.y,12,'#ffd23f');text('1',o.x,o.y+5,14,'#14103a')}
+  hero(who,px,H-70);
+  if(shield>0){x.strokeStyle='#63c5ff';x.lineWidth=5;x.beginPath();x.arc(px,H-110,55,0,7);x.stroke()}
+  text('Skor: '+score+'   Altın: '+gold,W/2,32,20);
+  const b=shieldBtn();dot(b.x,b.y,30,cool>0?'#555':'#2f86ff');text(cool>0?Math.ceil(cool):'Kalkan',b.x,b.y+5,13,'#fff');
+  if(state=='over'){box(0,H*.3,W,H*.3,'#000c');text('Top değdi! Elendin.',W/2,H*.39,28,'#ff5fa2');text('Skor: '+score+'  En iyi: '+best,W/2,H*.47,20);text('Dokun: menü',W/2,H*.55,18)}
+ }
+ requestAnimationFrame(draw)
+}
+function useShield(){if(state=='play'&&cool<=0){shield=3;cool=20}}
+let overAt=0;
+c.onpointerdown=e=>{
+ const a=e.offsetX,b=e.offsetY;
+ if(state=='menu'){if(b>H*.56&&b<H*.77){who=Math.min(2,Math.floor(a/W*3));start()}}
+ else if(state=='over'){if(performance.now()-overAt>600)state='menu'}
+ else{const s=shieldBtn();if(Math.hypot(a-s.x,b-s.y)<40)useShield();else target=a}
+};
+c.onpointermove=e=>{if(state=='play'&&e.buttons&&e.offsetY<H-75)target=e.offsetX};
+addEventListener('keydown',e=>{keys[e.key]=true;if(e.key==' ')useShield();if(e.key=='Enter'){if(state=='menu')start();else if(state=='over')state='menu'}});
+addEventListener('keyup',e=>{keys[e.key]=false;target=px});
+setInterval(()=>{if(state!='over')overAt=performance.now()},100);
+requestAnimationFrame(draw);
+</script></body></html>
