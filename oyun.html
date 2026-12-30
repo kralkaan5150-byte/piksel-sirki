@@ -26,7 +26,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none;user-select:none}
 <canvas id="c" aria-label="Top kaçırma oyunu"></canvas>
 <script>
 const c=document.getElementById('c'),x=c.getContext('2d');
-let W,H,state='menu',who=0,px,target,balls,coins,score,gold,time,next,best=0,shield=0,cool=0,keys={},last=0;
+let W,H,state='menu',who=0,px,target,balls,coins,score,gold,time,next,best=0,shield=0,cool=0,keys={},last=0,noel=false;
 try{best=+localStorage.getItem('psBest')||0}catch(e){}
 const names=['Hiko','Bulut','Ege'],size=[24,38,26],speed=[380,300,480];
 function fit(){const d=devicePixelRatio||1;W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
@@ -41,6 +41,17 @@ function hero(i,a,b){
  if(i==2){dot(a,b-12,16,'#8c7bff');dot(a,b-46,21,'#000');dot(a,b-40,13,'#e8e6ff');eyes(a,b-54);box(a-4,b-48,8,6,'#ffd23f')}
 }
 function vint(a,b){x.fillStyle='#c92f45';x.beginPath();x.moveTo(a-34,b-30);x.lineTo(a+34,b-30);x.lineTo(a,b+30);x.fill();dot(a-12,b-14,9,'#000');x.strokeStyle='#000';x.lineWidth=3;x.beginPath();x.moveTo(a-32,b-28);x.lineTo(a+14,b-8);x.stroke();dot(a+12,b-14,7,'#fff');dot(a+12,b-14,3,'#000')}
+function santa(a,b,w){x.fillStyle='#e53935';x.beginPath();x.moveTo(a-w/2,b);x.quadraticCurveTo(a-w/6,b-w,a+w*.6,b-w*.55);x.lineTo(a+w/2,b);x.fill();box(a-w/2-3,b-3,w+6,7,'#fff');dot(a+w*.6,b-w*.55,w*.16,'#fff')}
+function costume(i,a,b){
+ if(i==0){box(a-16,b-39,32,8,'#e53935');box(a+6,b-35,8,18,'#e53935');santa(a,b-66,30)}
+ if(i==1){box(a+12,b-70,19,9,'#e53935');box(a+27,b-66,8,20,'#e53935');santa(a+24,b-105,28)}
+ if(i==2){box(a-17,b-29,34,7,'#e53935');box(a+8,b-26,8,16,'#e53935');santa(a,b-62,36)}
+}
+function vintNoel(a,b){x.fillStyle='#fff';x.beginPath();x.moveTo(a-19,b-1);x.lineTo(a+19,b-1);x.lineTo(a,b+44);x.fill();santa(a,b-31,50)}
+function gift(a,b){box(a-12,b-10,24,22,'#3ef0d0');box(a-3,b-10,6,22,'#ff5fa2');box(a-12,b-2,24,5,'#ff5fa2');dot(a-5,b-13,4,'#ff5fa2');dot(a+5,b-13,4,'#ff5fa2')}
+function snow(t){for(let i=0;i<70;i++)dot((i*97+Math.sin(t/900+i)*14+W)%W,(i*53+t/(22+i%5*6))%H,1.5+i%3,'#fff')}
+function lights(t){for(let a=8,i=0;a<W;a+=26,i++)dot(a,6+Math.sin(i)*3,4,['#e53935','#ffd23f','#3ef0d0','#54c96b'][(i+Math.floor(t/400))%4])}
+const hatBtn=()=>({x:W-44,y:48});
 function start(){state='play';px=target=W/2;balls=[];coins=[];score=time=gold=0;next=.5;shield=cool=0}
 function step(dt){
  time+=dt;next-=dt;shield-=dt;cool-=dt;
@@ -64,17 +75,19 @@ function draw(t){
  if(state=='play')step(dt);
  box(0,0,W,H,'#14103a');
  for(let i=0;i<50;i++)box(i*137%W,(i*89+t/50)%H,3,3,['#3ef0d0','#ff5fa2','#ffd23f'][i%3]);
- box(0,H-70,W,70,'#2a2160');
+ box(0,H-70,W,70,noel?'#e8f1ff':'#2a2160');
+ if(noel){snow(t);lights(t)}
  if(state=='menu'){
-  text('PİKSEL SİRKİ',W/2,H*.18,36,'#ffd23f');text('Top Kaçırma',W/2,H*.25,22);
-  vint(W/2,H*.38);text('Karakterini seç:',W/2,H*.52,20);
-  for(let i=0;i<3;i++){const a=W*(i+.5)/3;hero(i,a,H*.7);text(names[i],a,H*.7+30,18)}
+  text('PİKSEL SİRKİ',W/2,H*.18,36,'#ffd23f');text(noel?'Noel Bölümü':'Top Kaçırma',W/2,H*.25,22);
+  const n=hatBtn();dot(n.x,n.y,28,noel?'#1f7a3a':'#2a2160');santa(n.x-3,n.y+10,28);text(noel?'Geri':'Noel',n.x,n.y+44,14);
+  vint(W/2,H*.38);if(noel)vintNoel(W/2,H*.38);text('Karakterini seç:',W/2,H*.52,20);
+  for(let i=0;i<3;i++){const a=W*(i+.5)/3;hero(i,a,H*.7);if(noel)costume(i,a,H*.7);text(names[i],a,H*.7+30,18)}
   text('Parmağını sürükle ya da ok tuşları',W/2,H*.82,15);text('En iyi skor: '+best,W/2,H*.87,16)
  }else{
-  vint(W/2+Math.sin(t/700)*W*.3,90);
+  const vx=W/2+Math.sin(t/700)*W*.3;const vy=noel?115:90;vint(vx,vy);if(noel)vintNoel(vx,vy);
   for(const o of balls){dot(o.x,o.y,o.r,'#e53935');dot(o.x-o.r/3,o.y-o.r/3,o.r/4,'#ff9a8a')}
-  for(const o of coins){dot(o.x,o.y,12,'#ffd23f');text('1',o.x,o.y+5,14,'#14103a')}
-  hero(who,px,H-70);
+  for(const o of coins){dot(o.x,o.y,12,'#ffd23f');text('1',o.x,o.y+5,14,'#14103a');if(noel)gift(o.x,o.y)}
+  hero(who,px,H-70);if(noel)costume(who,px,H-70);
   if(shield>0){x.strokeStyle='#63c5ff';x.lineWidth=5;x.beginPath();x.arc(px,H-110,55,0,7);x.stroke()}
   text('Skor: '+score+'   Altın: '+gold,W/2,32,20);
   const b=shieldBtn();dot(b.x,b.y,30,cool>0?'#555':'#2f86ff');text(cool>0?Math.ceil(cool):'Kalkan',b.x,b.y+5,13,'#fff');
@@ -86,12 +99,12 @@ function useShield(){if(state=='play'&&cool<=0){shield=3;cool=20}}
 let overAt=0;
 c.onpointerdown=e=>{
  const a=e.offsetX,b=e.offsetY;
- if(state=='menu'){if(b>H*.56&&b<H*.77){who=Math.min(2,Math.floor(a/W*3));start()}}
+ if(state=='menu'){const n=hatBtn();if(Math.hypot(a-n.x,b-n.y)<36)noel=!noel;else if(b>H*.56&&b<H*.77){who=Math.min(2,Math.floor(a/W*3));start()}}
  else if(state=='over'){if(performance.now()-overAt>600)state='menu'}
  else{const s=shieldBtn();if(Math.hypot(a-s.x,b-s.y)<40)useShield();else target=a}
 };
 c.onpointermove=e=>{if(state=='play'&&e.buttons&&e.offsetY<H-75)target=e.offsetX};
-addEventListener('keydown',e=>{keys[e.key]=true;if(e.key==' ')useShield();if(e.key=='Enter'){if(state=='menu')start();else if(state=='over')state='menu'}});
+addEventListener('keydown',e=>{keys[e.key]=true;if(e.key==' ')useShield();if((e.key=='n'||e.key=='N')&&state=='menu')noel=!noel;if(e.key=='Enter'){if(state=='menu')start();else if(state=='over')state='menu'}});
 addEventListener('keyup',e=>{keys[e.key]=false;target=px});
 setInterval(()=>{if(state!='over')overAt=performance.now()},100);
 requestAnimationFrame(draw);
