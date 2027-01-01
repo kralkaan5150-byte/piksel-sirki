@@ -23,7 +23,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none;user-select:none}
 </div>
 <h2 style="color:#3ef0d0">Nasıl oynanır?</h2>
 <p>Toplardan kaç, altın topla. Parmağınla sürükle ya da ok tuşlarını kullan. Kalkan için düğmeye veya boşluğa bas.</p>
-<p style="opacity:.7">V1.2</p>
+<p style="opacity:.7">V1.6</p>
 </div>
 <canvas id="c" aria-label="Top kaçırma oyunu"></canvas>
 <script>
@@ -48,6 +48,21 @@ function hero2(i,a,b){
  if(i==4){x.strokeStyle='#ff8cc8';x.lineWidth=6;x.beginPath();x.moveTo(a+12,b-12);x.lineTo(a+30,b-18);x.lineTo(a+28,b-40);x.stroke();box(a-10,b-8,6,8,'#ff8cc8');box(a+4,b-8,6,8,'#ff8cc8');x.fillStyle='#c8509b';x.beginPath();x.moveTo(a-10,b-40);x.lineTo(a+10,b-40);x.lineTo(a+20,b-7);x.lineTo(a-20,b-7);x.fill();x.fillStyle='#ff8cc8';for(const s of[-1,1]){x.beginPath();x.moveTo(a+s*18,b-75);x.lineTo(a+s*2,b-64);x.lineTo(a+s*18,b-52);x.fill()}dot(a,b-52,19,'#ff8cc8');x.strokeStyle='#14103a';x.lineWidth=2.5;for(const s of[-7,7]){x.beginPath();x.arc(a+s,b-54,4,3.14,0);x.stroke()}x.beginPath();x.arc(a,b-47,6,0,3.14);x.fillStyle='#14103a';x.fill()}
 }
 function vint(a,b){x.fillStyle='#c92f45';x.beginPath();x.moveTo(a-34,b-30);x.lineTo(a+34,b-30);x.lineTo(a,b+30);x.fill();dot(a-12,b-14,9,'#000');x.strokeStyle='#000';x.lineWidth=3;x.beginPath();x.moveTo(a-32,b-28);x.lineTo(a+14,b-8);x.stroke();dot(a+12,b-14,7,'#fff');dot(a+12,b-14,3,'#000')}
+function vee(a,b){const P='#8b45ff',L=(p,f,w)=>{x.strokeStyle=f;x.lineWidth=w;x.beginPath();p.forEach((q,i)=>i?x.lineTo(a+q[0],b+q[1]):x.moveTo(a+q[0],b+q[1]));x.stroke()};
+ L([[-18,8],[-37,27]],P,6);L([[18,8],[37,27]],P,6);L([[-11,-52],[0,-31],[11,-52]],P,7);
+ x.fillStyle=P;x.beginPath();x.moveTo(a-33,b-30);x.lineTo(a+33,b-30);x.lineTo(a,b+33);x.closePath();x.fill();x.strokeStyle='#ece8ff';x.lineWidth=2;x.stroke();
+ L([[-32,-24],[16,-6]],'#000',3);dot(a-11,b-13,9,'#000');dot(a+11,b-13,7,'#ece8ff');dot(a+11,b-13,3,'#14103a');L([[1,-26],[22,-18]],'#14103a',3);
+ x.strokeStyle='#14103a';x.lineWidth=3;x.beginPath();x.arc(a,b+9,8,3.5,5.9);x.stroke()}
+function ii(a,b){const Y='#ffc61a';x.strokeStyle=Y;x.lineWidth=6;for(const s of[-1,1]){x.beginPath();x.moveTo(a+s*19,b-2);x.lineTo(a+s*36,b-14);x.stroke()}
+ box(a-3,b-50,6,21,Y);box(a-3,b-57,6,5,Y);x.fillStyle=Y;x.beginPath();x.moveTo(a-31,b-30);x.lineTo(a+31,b-30);x.lineTo(a,b+28);x.closePath();x.fill();x.strokeStyle='#ece8ff';x.lineWidth=2;x.stroke();
+ for(const s of[-10,10]){dot(a+s,b-16,6,'#ece8ff');dot(a+s,b-16,3,'#14103a')}x.fillStyle='#14103a';x.beginPath();x.arc(a,b-5,10,0,3.14);x.fill()}
+function robot(a,b){x.strokeStyle='#dbe6ff';x.lineWidth=2;x.beginPath();x.moveTo(a,b-17);x.lineTo(a,b-30);x.stroke();dot(a,b-31,4,'#5cc8ff');x.fillStyle='#2f6fe0';x.beginPath();x.moveTo(a-19,b-17);x.lineTo(a+19,b-17);x.lineTo(a,b+20);x.closePath();x.fill();x.strokeStyle='#dbe6ff';x.lineWidth=1.5;x.stroke();box(a-9,b-11,18,7,'#ff4d4d')}
+let booms=[];const R=90;
+function boom(o){booms.push({x:o.x,y:o.y,t:.5});if(shield<=0&&Math.hypot(o.x-px,o.y-(H-105))<R){state='over';if(score>best){best=score;try{localStorage.setItem('psBest',best)}catch(e){}}}}
+function nn(a,b){const G='#3ecf5a';const L=(p,f,w)=>{x.strokeStyle=f;x.lineWidth=w;x.beginPath();p.forEach((q,i)=>i?x.lineTo(a+q[0],b+q[1]):x.moveTo(a+q[0],b+q[1]));x.stroke()};
+ L([[-19,2],[-37,18]],G,6);L([[19,2],[37,18]],G,6);L([[-9,-31],[-9,-55],[9,-34],[9,-58]],G,6);
+ x.fillStyle=G;x.beginPath();x.moveTo(a-33,b-30);x.lineTo(a+33,b-30);x.lineTo(a,b+33);x.closePath();x.fill();x.strokeStyle='#ece8ff';x.lineWidth=2;x.stroke();
+ for(const q of[[-13,-17],[13,-17],[0,-5]]){dot(a+q[0],b+q[1],6,'#ece8ff');dot(a+q[0],b+q[1],3,'#14103a')}L([[-7,10],[7,10]],'#14103a',3)}
 let xmas=false;
 const hatBtn=()=>({x:W-42,y:42});
 function hat(a,b,s=1){x.fillStyle='#e53935';x.beginPath();x.moveTo(a-15*s,b);x.quadraticCurveTo(a,b-34*s,a+20*s,b-18*s);x.lineTo(a+15*s,b);x.fill();box(a-18*s,b-3*s,36*s,8*s,'#fff');dot(a+21*s,b-17*s,6*s,'#fff')}
@@ -61,7 +76,8 @@ function costume(i,a,b){
 }
 function snow(t){for(let i=0;i<70;i++)dot((i*97+Math.sin(t/600+i)*18+W)%W,(i*61+t/(18+i%4*6))%H,1.5+i%3,'#fff')}
 const xmasOpen=()=>{const d=new Date(),m=d.getMonth(),g=d.getDate();return(m==11&&g>=25)||(m==0&&g==1)};let lockMsg=0;
-function start(){state='play';px=target=W/2;balls=[];coins=[];score=time=gold=0;next=.5;shield=cool=0}
+let vn=0,iv=0,rv=0,sv=0,bits=[];
+function start(){vn=iv=rv=sv=0;bits=[];booms=[];state='play';px=target=W/2;balls=[];coins=[];score=time=gold=0;next=.5;shield=cool=0}
 function step(dt){
  time+=dt;next-=dt;shield-=dt;cool-=dt;
  const floor=H-70,sp=speed[who]*dt;
@@ -71,12 +87,12 @@ function step(dt){
  if(next<=0){
   next=Math.max(.22,.75-time*.009);
   if(Math.random()<.15)coins.push({x:30+Math.random()*(W-60),y:-20,v:170});
-  else balls.push({x:30+Math.random()*(W-60),y:-20,v:200+time*5+Math.random()*90,r:14+Math.random()*9})
+  else{balls.push({x:30+Math.random()*(W-60),y:-20,v:200+time*5+Math.random()*90,r:14+Math.random()*9});if(score>=500&&++vn%10==0){const o=balls[balls.length-1];o.r*=2;o.p=1}if(score>=1000&&++iv%20==0)balls[balls.length-1].g=1;if(score>=1500&&++rv%30==0){const o=balls[balls.length-1];o.e=1;o.g=0}if(score>=2000&&++sv%40==0){const o=balls[balls.length-1];o.s=1;o.e=o.g=0}}
  }
  const hit=(o,r)=>Math.abs(o.x-px)<size[who]+r-6&&o.y>floor-70&&o.y<floor;
  coins=coins.filter(o=>{o.y+=o.v*dt;if(hit(o,12)){gold++;return false}return o.y<H});
- balls=balls.filter(o=>{o.y+=o.v*dt;if(hit(o,o.r)){if(shield>0)return false;state='over';if(score>best){best=score;try{localStorage.setItem('psBest',best)}catch(e){}}}return o.y<H});
- score=Math.floor(time*10)+gold*50
+ balls=balls.filter(o=>{o.y+=o.v*dt;o.x+=(o.vx||0)*dt;if(o.s&&o.y>H*.4){for(const k of[-2,-1,0,1,2])bits.push({x:o.x,y:o.y,v:o.v,r:8,vx:k*65});return false}if(o.e&&(o.y>=H-75||hit(o,o.r))){boom(o);return false}if(!o.g&&hit(o,o.r)){if(shield>0)return false;state='over';if(score>best){best=score;try{localStorage.setItem('psBest',best)}catch(e){}}}return o.y<H});
+ balls.push(...bits);bits=[];score=Math.floor(time*10)+gold*50
 }
 const shieldBtn=()=>({x:W-60,y:H-36});
 function draw(t){
@@ -91,8 +107,11 @@ function draw(t){
   for(let i=0;i<5;i++){const a=W*(i+.5)/5,k=Math.min(1,W/470);x.save();x.translate(a,H*.7);x.scale(k,k);hero(i,0,0);if(xmas)costume(i,0,0);x.restore();text(names[i],a,H*.7+30,18,xmas?'#fff':'#e8e6ff')}
   text('Parmağını sürükle ya da ok tuşları',W/2,H*.82,15,xmas?'#fff':'#e8e6ff');text('En iyi skor: '+best,W/2,H*.87,16,xmas?'#fff':'#e8e6ff')
  }else{
-  const vx=W/2+Math.sin(t/700)*W*.3;vint(vx,90);if(xmas){hat(vx,60,1.3);scarf(vx,92,34)}
-  for(const o of balls){if(xmas)box(o.x-4,o.y-o.r-6,8,8,'#ffd23f');dot(o.x,o.y,o.r,xmas&&o.r>18?'#1f8a4c':'#e53935');dot(o.x-o.r/3,o.y-o.r/3,o.r/4,'#ff9a8a')}
+  const vx=W/2+Math.sin(t/700)*W*.3;vint(vx,90);if(score>=500){const ax=vx+(vx<W/2?86:-86);vee(ax,94);if(xmas)hat(ax+20,66)}if(score>=1000){ii(vx,182);if(xmas)hat(vx+18,154)}if(score>=2000){const nx=vx+(vx<W/2?86:-86);nn(nx,182);if(xmas)hat(nx+20,154)}if(xmas){hat(vx,60,1.3);scarf(vx,92,34)}
+  for(const o of balls){x.globalAlpha=o.g?.3:1;if(xmas)box(o.x-4,o.y-o.r-6,8,8,'#ffd23f');dot(o.x,o.y,o.r,o.s||o.vx!==undefined?'#3ecf5a':o.p?'#8b45ff':xmas&&o.r>18?'#1f8a4c':'#e53935');dot(o.x-o.r/3,o.y-o.r/3,o.r/4,'#ff9a8a')}
+  x.globalAlpha=1;for(const o of balls)if(o.e){dot(o.x,o.y,o.r,'#222');x.strokeStyle='#ff9f1c';x.lineWidth=4;x.beginPath();x.arc(o.x,o.y,o.r+1,0,7);x.stroke();dot(o.x,o.y-o.r-5,4+Math.sin(t/60)*2,'#ffd23f')}
+  for(const o of booms){o.t-=dt;x.globalAlpha=Math.max(0,o.t*1.6);dot(o.x,o.y,R*(1-o.t),'#ff9f1c');dot(o.x,o.y,R*(1-o.t)*.55,'#ffd23f');x.globalAlpha=1}booms=booms.filter(o=>o.t>0);
+  if(score>=1500)for(let k=0;k<5;k++)robot(W*(k+.5)/5,250+Math.sin(t/300+k)*8);
   for(const o of coins){dot(o.x,o.y,12,'#ffd23f');text('1',o.x,o.y+5,14,'#14103a')}
   hero(who,px,H-70);if(xmas)costume(who,px,H-70);
   if(shield>0){x.strokeStyle='#63c5ff';x.lineWidth=5;x.beginPath();x.arc(px,H-110,55,0,7);x.stroke()}
